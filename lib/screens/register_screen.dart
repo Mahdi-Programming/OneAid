@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/routes.dart';
+import '../l10n/strings.dart';
 import '../widgets/common_widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -38,14 +39,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(children: [
-          const AuthHeader('Create account', 'Join OneAid in under a minute.'),
+          AuthHeader(context.tr('create_account'), context.tr('join_sub')),
           Padding(
             padding: const EdgeInsets.all(24),
             child: Form(
               key: _formKey,
               child: Column(children: [
                 AppTextField(
-                  label: 'Full name',
+                  label: context.tr('full_name'),
                   icon: Icons.person_outline,
                   controller: _name,
                   validator: (v) => (v == null || v.trim().isEmpty)
@@ -53,14 +54,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       : null,
                 ),
                 AppTextField(
-                  label: 'Phone number',
+                  label: context.tr('phone'),
                   icon: Icons.phone_outlined,
                   controller: _phone,
                   keyboardType: TextInputType.phone,
                   validator: validatePhone,
                 ),
                 AppTextField(
-                  label: 'Email',
+                  label: context.tr('email'),
                   icon: Icons.email_outlined,
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
@@ -72,9 +73,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   padding: const EdgeInsets.only(bottom: 14),
                   child: DropdownButtonFormField<String>(
                     value: _group,
-                    decoration: const InputDecoration(
-                        labelText: 'Blood group',
-                        prefixIcon: Icon(Icons.bloodtype_outlined)),
+                    decoration: InputDecoration(
+                        labelText: context.tr('blood_group'),
+                        prefixIcon: const Icon(Icons.bloodtype_outlined)),
                     items: [
                       for (final g in bloodGroups)
                         DropdownMenuItem(value: g, child: Text(g))
@@ -85,7 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 AppTextField(
-                  label: 'Password',
+                  label: context.tr('password'),
                   icon: Icons.lock_outline,
                   controller: _password,
                   obscure: true,
@@ -94,7 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       : null,
                 ),
                 AppTextField(
-                  label: 'Confirm password',
+                  label: context.tr('confirm_password'),
                   icon: Icons.lock_outline,
                   controller: _confirm,
                   obscure: true,
@@ -102,7 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       v != _password.text ? 'Passwords do not match' : null,
                 ),
                 const SizedBox(height: 8),
-                AppButton(label: 'Create account', onPressed: _register),
+                AppButton(label: context.tr('create_account'), onPressed: _register),
               ]),
             ),
           ),

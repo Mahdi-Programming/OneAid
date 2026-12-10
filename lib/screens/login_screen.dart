@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/routes.dart';
+import '../l10n/strings.dart';
 import '../widgets/common_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -40,21 +41,21 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(children: [
-          const AuthHeader('Welcome back', 'Log in to find or give blood.'),
+          AuthHeader(context.tr('welcome_back'), context.tr('login_sub')),
           Padding(
             padding: const EdgeInsets.all(24),
             child: Form(
               key: _formKey,
               child: Column(children: [
                 AppTextField(
-                  label: 'Email or phone number',
+                  label: context.tr('email_or_phone'),
                   icon: Icons.person_outline,
                   controller: _id,
                   keyboardType: TextInputType.emailAddress,
                   validator: _validateId,
                 ),
                 AppTextField(
-                  label: 'Password',
+                  label: context.tr('password'),
                   icon: Icons.lock_outline,
                   controller: _password,
                   obscure: true,
@@ -63,12 +64,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       : null,
                 ),
                 const SizedBox(height: 8),
-                AppButton(label: 'Log in', onPressed: _login),
+                AppButton(label: context.tr('login'), onPressed: _login),
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () =>
                       Navigator.pushReplacementNamed(context, Routes.register),
-                  child: const Text("New to OneAid? Create an account"),
+                  child: Text(context.tr('new_here')),
                 ),
               ]),
             ),

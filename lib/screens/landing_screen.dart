@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/language_toggle.dart';
 
 class LandingScreen extends StatelessWidget {
   const LandingScreen({super.key});
@@ -33,87 +35,86 @@ class LandingScreen extends StatelessWidget {
         ]),
       );
 
-  Widget _chip(String text) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white24,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(text,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w600)),
-      );
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(24, 56, 24, 40),
-            decoration: const BoxDecoration(
-              gradient: appGradient,
-              borderRadius:
-                  BorderRadius.vertical(bottom: Radius.circular(32)),
-            ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 56, 24, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(children: [
-                  Icon(Icons.bloodtype, color: Colors.white, size: 28),
-                  SizedBox(width: 8),
-                  Text('OneAid',
+                Row(children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                        gradient: appGradient,
+                        borderRadius: BorderRadius.circular(12)),
+                    child: const Icon(Icons.bloodtype, color: Colors.white),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text('OneAid',
                       style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.ink,
                           fontSize: 22,
                           fontWeight: FontWeight.w800)),
+                  const Spacer(),
+                  const LanguageToggle(),
                 ]),
-                const SizedBox(height: 44),
-                const Text('Find blood donors\nwhen every minute counts.',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 34,
-                        height: 1.15,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 14),
-                const Text(
-                    'Post an emergency request or register as a donor. '
-                    'OneAid connects people who need blood with people who can give it.',
-                    style: TextStyle(color: Colors.white70, height: 1.4)),
-                const SizedBox(height: 24),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  _chip('All 8 blood groups'),
-                  _chip('Live requests'),
-                  _chip('Free to use'),
-                ]),
+                const SizedBox(height: 28),
+                Center(
+                  child: Container(
+                    width: 210,
+                    height: 210,
+                    decoration: const BoxDecoration(
+                        color: AppColors.tint, shape: BoxShape.circle),
+                    child: const Icon(Icons.bloodtype,
+                        size: 104, color: AppColors.primary),
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: context.tr('tagline_1')),
+                    TextSpan(
+                        text: context.tr('tagline_2'),
+                        style: const TextStyle(color: AppColors.primary)),
+                  ]),
+                  style: const TextStyle(
+                      fontSize: 30,
+                      height: 1.3,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink),
+                ),
+                const SizedBox(height: 12),
+                Text(context.tr('landing_sub'),
+                    style: const TextStyle(
+                        color: AppColors.muted, height: 1.5)),
+                const SizedBox(height: 28),
+                _feature(Icons.search, context.tr('f1_t'), context.tr('f1_d')),
+                _feature(Icons.bloodtype_outlined, context.tr('f2_t'),
+                    context.tr('f2_d')),
+                _feature(Icons.volunteer_activism, context.tr('f3_t'),
+                    context.tr('f3_d')),
+                const SizedBox(height: 8),
+                AppButton(
+                    label: context.tr('get_started'),
+                    onPressed: () =>
+                        Navigator.pushNamed(context, Routes.register)),
+                const SizedBox(height: 10),
+                AppButton(
+                    label: context.tr('have_account'),
+                    outlined: true,
+                    onPressed: () =>
+                        Navigator.pushNamed(context, Routes.login)),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(children: [
-              _feature(Icons.search, 'Search donors',
-                  'Filter by blood group and availability.'),
-              _feature(Icons.bloodtype_outlined, 'Request blood',
-                  'Share patient, hospital and urgency in one form.'),
-              _feature(Icons.volunteer_activism, 'Become a donor',
-                  'Keep your profile and availability up to date.'),
-              const SizedBox(height: 8),
-              AppButton(
-                  label: 'Get started',
-                  onPressed: () =>
-                      Navigator.pushNamed(context, Routes.register)),
-              const SizedBox(height: 10),
-              AppButton(
-                  label: 'I already have an account',
-                  outlined: true,
-                  onPressed: () =>
-                      Navigator.pushNamed(context, Routes.login)),
-            ]),
-          ),
-        ]),
+        ),
       ),
     );
   }

@@ -35,6 +35,10 @@ Widget _card(Widget child) => Container(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x0F000000), blurRadius: 12, offset: Offset(0, 4))
+        ],
       ),
       child: child,
     );

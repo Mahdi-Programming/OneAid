@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../data/app_data.dart';
+import '../l10n/strings.dart';
 import '../widgets/cards.dart';
 import 'donor_profile_screen.dart';
 import 'donor_search_screen.dart';
@@ -29,16 +30,16 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home, color: AppColors.primary),
-              label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Donors'),
+              label: context.tr('nav_home')),
+          NavigationDestination(icon: Icon(Icons.search), label: context.tr('nav_donors')),
           NavigationDestination(
-              icon: Icon(Icons.list_alt), label: 'Requests'),
+              icon: Icon(Icons.list_alt), label: context.tr('nav_requests')),
           NavigationDestination(
-              icon: Icon(Icons.person_outline), label: 'Profile'),
+              icon: Icon(Icons.person_outline), label: context.tr('nav_profile')),
         ],
       ),
     );
@@ -100,57 +101,66 @@ class _DashboardTab extends StatelessWidget {
           body: ListView(
             padding: EdgeInsets.zero,
             children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 56, 8, 24),
-                decoration: const BoxDecoration(
-                  gradient: appGradient,
-                  borderRadius:
-                      BorderRadius.vertical(bottom: Radius.circular(28)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Welcome back',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w800)),
-                            SizedBox(height: 4),
-                            Text('Save a life today.',
-                                style: TextStyle(color: Colors.white70)),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.logout, color: Colors.white),
-                        tooltip: 'Log out',
-                        onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                            context, Routes.landing, (_) => false),
-                      ),
-                    ]),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary,
-                          minimumSize: const Size.fromHeight(50),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                        ),
-                        onPressed: () => Navigator.pushNamed(
-                            context, Routes.createRequest),
-                        icon: const Icon(Icons.bloodtype),
-                        label: const Text('Request blood now'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 56, 8, 8),
+                child: Row(children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Welcome back',
+                            style: TextStyle(
+                                color: AppColors.ink,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800)),
+                        SizedBox(height: 4),
+                        Text('Save a life today.',
+                            style: TextStyle(color: AppColors.muted)),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.logout, color: AppColors.ink),
+                    tooltip: 'Log out',
+                    onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                        context, Routes.landing, (_) => false),
+                  ),
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    gradient: appGradient,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(children: [
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Need blood urgently?',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800)),
+                          SizedBox(height: 4),
+                          Text('Post a request in under a minute.',
+                              style: TextStyle(color: Colors.white70)),
+                        ],
                       ),
                     ),
-                  ],
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primary,
+                      ),
+                      onPressed: () =>
+                          Navigator.pushNamed(context, Routes.createRequest),
+                      child: const Text('Request'),
+                    ),
+                  ]),
                 ),
               ),
               Padding(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import 'language_toggle.dart';
 
 const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -152,13 +153,8 @@ class AuthHeader extends StatelessWidget {
   const AuthHeader(this.title, this.subtitle, {super.key});
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(12, 48, 24, 32),
-        decoration: const BoxDecoration(
-          gradient: appGradient,
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-        ),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 48, 24, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -166,16 +162,26 @@ class AuthHeader extends StatelessWidget {
               if (Navigator.canPop(context))
                 IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, color: Colors.white))
+                    icon: const Icon(Icons.arrow_back, color: AppColors.ink))
               else
                 const SizedBox(width: 12),
-              const Icon(Icons.bloodtype, color: Colors.white),
-              const SizedBox(width: 6),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                    gradient: appGradient,
+                    borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.bloodtype,
+                    color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 8),
               const Text('OneAid',
                   style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.ink,
                       fontWeight: FontWeight.w800,
                       fontSize: 18)),
+              const Spacer(),
+              const LanguageToggle(),
             ]),
             const SizedBox(height: 24),
             Padding(
@@ -185,12 +191,12 @@ class AuthHeader extends StatelessWidget {
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          color: Colors.white,
+                          color: AppColors.ink,
                           fontSize: 28,
                           fontWeight: FontWeight.w800)),
                   const SizedBox(height: 6),
                   Text(subtitle,
-                      style: const TextStyle(color: Colors.white70)),
+                      style: const TextStyle(color: AppColors.muted)),
                 ],
               ),
             ),
