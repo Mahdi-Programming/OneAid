@@ -4,6 +4,7 @@ import 'core/routes.dart';
 import 'core/theme.dart';
 import 'data/app_data.dart';
 import 'state/app_settings.dart';
+import 'widgets/phone_frame.dart';
 import 'state/auth_state.dart';
 import 'state/profile_state.dart';
 
@@ -38,6 +39,8 @@ class OneAidApp extends StatelessWidget {
       theme: buildTheme(),
       initialRoute: Routes.splash,
       routes: Routes.table,
+      builder: (context, child) =>
+          PhoneFrame(child: child ?? const SizedBox()),
     );
   }
 }
