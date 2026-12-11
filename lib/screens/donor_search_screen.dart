@@ -6,6 +6,7 @@ import '../widgets/cards.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/motion.dart';
+import '../widgets/nav_utils.dart';
 import '../widgets/skeleton.dart';
 
 class DonorSearchScreen extends StatefulWidget {
@@ -91,7 +92,9 @@ class _DonorSearchScreenState extends State<DonorSearchScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('nav_donors'))),
+      appBar: AppBar(
+          automaticallyImplyLeading: !isHomeTab(context),
+          title: Text(context.tr('nav_donors'))),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),

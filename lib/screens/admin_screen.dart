@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
+import '../state/session.dart';
 import '../data/app_data.dart';
 import '../models/models.dart';
 import '../widgets/cards.dart';
@@ -321,8 +322,11 @@ class _AdminScreenState extends State<AdminScreen> {
               IconButton(
                 icon: const Icon(Icons.logout),
                 tooltip: 'Log out',
-                onPressed: () =>
-                    Navigator.pushReplacementNamed(context, Routes.login),
+                onPressed: () {
+                  endSession(context);
+                  Navigator.pushNamedAndRemoveUntil(
+                      context, Routes.landing, (_) => false);
+                },
               ),
             ],
           ),

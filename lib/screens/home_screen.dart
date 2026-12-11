@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../data/app_data.dart';
+import 'package:provider/provider.dart';
 import '../l10n/strings.dart';
+import '../state/profile_state.dart';
+import '../state/session.dart';
 import '../widgets/cards.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/eligibility_card.dart';
@@ -29,7 +32,12 @@ class _HomeScreenState extends State<HomeScreen> {
       const RequestListScreen(),
       const DonorProfileScreen(),
     ];
-    return Scaffold(
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _index = 0);
+      },
+      child: Scaffold(
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -50,13 +58,19 @@ class _HomeScreenState extends State<HomeScreen> {
               label: context.tr('nav_profile')),
         ],
       ),
-    );
+    ));
   }
 }
 
 class _DashboardTab extends StatelessWidget {
   final VoidCallback onProfile;
   const _DashboardTab({required this.onProfile});
+
+  String _greeting(BuildContext c) {
+    final n = c.watch<ProfileState>().name.trim();
+    if (n.isEmpty) return c.tr('welcome_back');
+    return c.tr('hello_n').replaceAll('{n}', n.split(' ').first);
+  }
 
   Widget _title(String text, {VoidCallback? onMore, String? more}) => Padding(
         padding: const EdgeInsets.only(top: 22, bottom: 10),
@@ -105,21 +119,13 @@ class _DashboardTab extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   children: [
                     Row(children: [
-                      InkWell(
-                        onTap: onProfile,
-                        customBorder: const CircleBorder(),
-                        child: const CircleAvatar(
-                          radius: 24,
-                          backgroundColor: AppColors.tint,
-                          child: Icon(Icons.person, color: AppColors.primary),
-                        ),
-                      ),
+                      _Avatar(onTap: onProfile),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(context.tr('welcome_back'),
+                            Text(_greeting(context),
                                 style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w800)),
@@ -227,8 +233,11 @@ class _DashboardTab extends StatelessWidget {
                     const SizedBox(height: 8),
                     Center(
                       child: TextButton.icon(
-                        onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                            context, Routes.landing, (_) => false),
+                        onPressed: () {
+                          endSession(context);
+                          Navigator.pushNamedAndRemoveUntil(
+                              context, Routes.landing, (_) => false);
+                        },
                         icon: const Icon(Icons.logout, size: 18),
                         label: Text(context.tr('logout')),
                       ),
@@ -240,6 +249,42 @@ class _DashboardTab extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  final VoidCallback onTap;
+  const _Avatar({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.watch<ProfileState>();
+    final photo = p.photo;
+    final name = p.name.trim();
+    final initials = name.isEmpty
+        ? null
+        : name
+            .split(RegExp(r'\s+'))
+            .take(2)
+            .map((w) => w[0].toUpperCase())
+            .join();
+    return InkWell(
+      onTap: onTap,
+      customBorder: const CircleBorder(),
+      child: CircleAvatar(
+        radius: 24,
+        backgroundColor: AppColors.tint,
+        backgroundImage: photo == null ? null : MemoryImage(photo),
+        child: photo != null
+            ? null
+            : initials == null
+                ? const Icon(Icons.person, color: AppColors.primary)
+                : Text(initials,
+                    style: const TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w800)),
+      ),
     );
   }
 }

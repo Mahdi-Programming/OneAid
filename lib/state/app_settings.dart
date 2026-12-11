@@ -6,14 +6,13 @@ class AppSettings extends ChangeNotifier {
   String lang = 'en';
   bool onboarded = false;
   DateTime? lastDonation;
+  String? _uid;
 
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       lang = prefs.getString('lang') ?? 'en';
       onboarded = prefs.getBool('onboarded') ?? false;
-      final ld = prefs.getString('lastDonation');
-      lastDonation = ld == null ? null : DateTime.tryParse(ld);
     } catch (_) {
       lang = 'en';
     }
@@ -25,7 +24,35 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('lastDonation', d.toIso8601String());
+      if (_uid != null) {
+        await prefs.setString('lastDonation_$_uid', d.toIso8601String());
+      }
+    } catch (_) {}
+  }
+
+  Future<void> loadUser(String uid) async {
+    _uid = uid;
+    lastDonation = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final ld = prefs.getString('lastDonation_$uid');
+      lastDonation = ld == null ? null : DateTime.tryParse(ld);
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  void unloadUser() {
+    _uid = null;
+    lastDonation = null;
+    notifyListeners();
+  }
+
+  Future<void> resetUserData() async {
+    lastDonation = null;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_uid != null) await prefs.remove('lastDonation_$_uid');
     } catch (_) {}
   }
 

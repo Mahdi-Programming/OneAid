@@ -6,6 +6,7 @@ import '../l10n/strings.dart';
 import '../widgets/cards.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/motion.dart';
+import '../widgets/nav_utils.dart';
 
 class RequestListScreen extends StatefulWidget {
   const RequestListScreen({super.key});
@@ -91,6 +92,7 @@ class _RequestListScreenState extends State<RequestListScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: !isHomeTab(context),
           title: Text(context.tr('nav_requests')),
           bottom: TabBar(
             labelColor: AppColors.primary,

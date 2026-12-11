@@ -4,15 +4,22 @@ import 'core/routes.dart';
 import 'core/theme.dart';
 import 'data/app_data.dart';
 import 'state/app_settings.dart';
+import 'state/auth_state.dart';
+import 'state/profile_state.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final settings = AppSettings();
   await settings.load();
+  final profile = ProfileState();
+  final auth = AuthState();
+  await auth.load();
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider.value(value: profile),
+        ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider.value(value: AppData.instance),
       ],
       child: const OneAidApp(),
