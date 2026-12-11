@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import '../l10n/strings.dart';
 import '../models/models.dart';
 
 Widget _badge(String group) => Container(
@@ -75,13 +76,16 @@ class DonorCard extends StatelessWidget {
             _info(Icons.place_outlined, donor.location),
             if (donor.phone.isNotEmpty)
               _info(Icons.phone_outlined, donor.phone),
-            _info(Icons.water_drop_outlined,
-                'Last donated ${donor.lastDonation}'),
+            _info(
+                Icons.water_drop_outlined,
+                context
+                    .tr('last_donated')
+                    .replaceAll('{d}', donor.lastDonation)),
           ],
         ),
       ),
       const SizedBox(width: 8),
-      _pill(donor.available ? 'Available' : 'Unavailable',
+      _pill(context.tr(donor.available ? 'available' : 'unavailable'),
           donor.available ? AppColors.success : AppColors.muted),
     ]));
   }
@@ -106,6 +110,9 @@ class RequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final urgent = request.urgency == 'Urgent';
+    final key = 'st_${request.status.toLowerCase()}';
+    final translated = context.tr(key);
+    final status = translated == key ? request.status : translated;
     return _card(Row(children: [
       _badge(request.bloodGroup),
       const SizedBox(width: 12),
@@ -118,8 +125,11 @@ class RequestCard extends StatelessWidget {
                     fontWeight: FontWeight.w700, fontSize: 15)),
             _info(Icons.local_hospital_outlined, request.hospital),
             _info(Icons.place_outlined, request.location),
-            _info(Icons.water_drop_outlined,
-                '${request.units} unit(s) needed'),
+            _info(
+                Icons.water_drop_outlined,
+                context
+                    .tr('units_needed')
+                    .replaceAll('{n}', '${request.units}')),
           ],
         ),
       ),
@@ -127,9 +137,10 @@ class RequestCard extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          _pill(request.urgency, urgent ? AppColors.primary : AppColors.muted),
+          _pill(context.tr(urgent ? 'urgent' : 'normal'),
+              urgent ? AppColors.primary : AppColors.muted),
           const SizedBox(height: 6),
-          _pill(request.status, _statusColor),
+          _pill(status, _statusColor),
         ],
       ),
     ]));

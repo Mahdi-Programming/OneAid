@@ -59,6 +59,41 @@ const Map<String, Map<String, String>> _t = {
     'open_req': 'Open requests',
     'see_all': 'See all',
     'logout': 'Log out',
+    'search_ph': 'Search by name or area',
+    'chip_all': 'All',
+    'avail_only': 'Available only',
+    'n_donors': '{n} donors found',
+    'empty_donors_t': 'No donors found',
+    'empty_donors_d': 'Try another blood group or clear the filters.',
+    'clear_filters': 'Clear filters',
+    'available': 'Available',
+    'unavailable': 'Unavailable',
+    'last_donated': 'Last donated {d}',
+    'units_needed': '{n} unit(s) needed',
+    'urgent': 'Urgent',
+    'normal': 'Normal',
+    'st_pending': 'Pending',
+    'st_accepted': 'Accepted',
+    'st_fulfilled': 'Fulfilled',
+    'st_rejected': 'Rejected',
+    'tab_mine': 'My requests',
+    'n_requests': '{n} requests',
+    'empty_req_t': 'No requests here',
+    'empty_req_d': 'Requests you create will appear here.',
+    'empty_open_d': 'There are no open requests right now.',
+    'create_req': 'Create a request',
+    'sec_patient': 'Patient',
+    'sec_blood': 'Blood needed',
+    'sec_hospital': 'Hospital',
+    'patient_name': 'Patient name',
+    'units': 'Units needed',
+    'urgency': 'Urgency',
+    'hospital_name': 'Hospital name',
+    'location': 'Location',
+    'submit_req': 'Submit request',
+    'req_sent': 'Blood request submitted',
+    'v_required': 'This field is required',
+    'v_group': 'Select the required blood group',
     'ob3_d': 'Register as a donor and help save a life when it matters most.',
   },
   'bn': {
@@ -115,13 +150,52 @@ const Map<String, Map<String, String>> _t = {
     'open_req': 'চলমান অনুরোধ',
     'see_all': 'সব দেখুন',
     'logout': 'লগ আউট',
+    'search_ph': 'নাম বা এলাকা দিয়ে খুঁজুন',
+    'chip_all': 'সব',
+    'avail_only': 'শুধু প্রস্তুত',
+    'n_donors': '{n} জন রক্তদাতা পাওয়া গেছে',
+    'empty_donors_t': 'কোনো রক্তদাতা পাওয়া যায়নি',
+    'empty_donors_d': 'অন্য রক্তের গ্রুপ চেষ্টা করুন বা ফিল্টার সরান।',
+    'clear_filters': 'ফিল্টার সরান',
+    'available': 'প্রস্তুত',
+    'unavailable': 'অপ্রস্তুত',
+    'last_donated': 'শেষ রক্তদান: {d}',
+    'units_needed': '{n} ব্যাগ রক্ত প্রয়োজন',
+    'urgent': 'জরুরি',
+    'normal': 'সাধারণ',
+    'st_pending': 'অপেক্ষমাণ',
+    'st_accepted': 'গৃহীত',
+    'st_fulfilled': 'সম্পন্ন',
+    'st_rejected': 'বাতিল',
+    'tab_mine': 'আমার অনুরোধ',
+    'n_requests': '{n}টি অনুরোধ',
+    'empty_req_t': 'এখানে কোনো অনুরোধ নেই',
+    'empty_req_d': 'আপনার করা অনুরোধ এখানে দেখা যাবে।',
+    'empty_open_d': 'এই মুহূর্তে কোনো চলমান অনুরোধ নেই।',
+    'create_req': 'অনুরোধ তৈরি করুন',
+    'sec_patient': 'রোগী',
+    'sec_blood': 'প্রয়োজনীয় রক্ত',
+    'sec_hospital': 'হাসপাতাল',
+    'patient_name': 'রোগীর নাম',
+    'units': 'কত ব্যাগ প্রয়োজন',
+    'urgency': 'জরুরিতা',
+    'hospital_name': 'হাসপাতালের নাম',
+    'location': 'এলাকা',
+    'submit_req': 'অনুরোধ জমা দিন',
+    'req_sent': 'রক্তের অনুরোধ জমা হয়েছে',
+    'v_required': 'এই তথ্যটি আবশ্যক',
+    'v_group': 'প্রয়োজনীয় রক্তের গ্রুপ বাছাই করুন',
     'ob3_d': 'রক্তদাতা হিসেবে নিবন্ধন করুন এবং সবচেয়ে জরুরি সময়ে একটি জীবন বাঁচাতে সাহায্য করুন।',
   },
 };
 
 extension Tr on BuildContext {
-  String tr(String key) {
-    final lang = watch<AppSettings>().lang;
-    return _t[lang]?[key] ?? _t['en']![key] ?? key;
-  }
+  String _lookup(String lang, String key) =>
+      _t[lang]?[key] ?? _t['en']![key] ?? key;
+
+  /// Use inside build methods (rebuilds when the language changes).
+  String tr(String key) => _lookup(watch<AppSettings>().lang, key);
+
+  /// Use in callbacks and validators (no rebuild subscription).
+  String trr(String key) => _lookup(read<AppSettings>().lang, key);
 }
