@@ -116,13 +116,14 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        GridView.count(
+        GridView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          childAspectRatio: 2,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 84),
           children: [
             _stat('Total donors', donors.length, Icons.groups, AppColors.primary),
             _stat('Available', donors.where((d) => d.available).length,
@@ -172,7 +173,7 @@ class _AdminScreenState extends State<AdminScreen> {
         if (urgent.isEmpty)
           const Text('No urgent pending requests.',
               style: TextStyle(color: AppColors.muted)),
-        for (final r in urgent) RequestCard(r),
+        for (final r in urgent) RequestCard(r, adminView: true),
       ],
     );
   }
@@ -204,7 +205,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 children: [
                   for (final d in list)
                     Row(children: [
-                      Expanded(child: DonorCard(d)),
+                      Expanded(child: DonorCard(d, adminView: true)),
                       PopupMenuButton<String>(
                         onSelected: (v) async {
                           if (v == 'edit') {
@@ -214,7 +215,13 @@ class _AdminScreenState extends State<AdminScreen> {
                                 d,
                                 Donor(d.name, d.bloodGroup, d.location,
                                     d.lastDonation, !d.available,
-                                    phone: d.phone));
+                                    phone: d.phone, verified: d.verified));
+                          } else if (v == 'verify') {
+                            _data.updateDonor(
+                                d,
+                                Donor(d.name, d.bloodGroup, d.location,
+                                    d.lastDonation, d.available,
+                                    phone: d.phone, verified: !d.verified));
                           } else if (await _confirm('Delete ${d.name}?')) {
                             _data.removeDonor(d);
                             _toast('Donor deleted');
@@ -223,6 +230,11 @@ class _AdminScreenState extends State<AdminScreen> {
                         itemBuilder: (_) => [
                           const PopupMenuItem(
                               value: 'edit', child: Text('Edit')),
+                          PopupMenuItem(
+                              value: 'verify',
+                              child: Text(d.verified
+                                  ? 'Remove verified badge'
+                                  : 'Mark as verified')),
                           PopupMenuItem(
                               value: 'toggle',
                               child: Text(d.available
@@ -271,7 +283,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 children: [
                   for (final r in list)
                     Row(children: [
-                      Expanded(child: RequestCard(r)),
+                      Expanded(child: RequestCard(r, adminView: true)),
                       PopupMenuButton<String>(
                         onSelected: (v) async {
                           if (v == 'edit') {
@@ -308,12 +320,75 @@ class _AdminScreenState extends State<AdminScreen> {
     ]);
   }
 
+  // ---------- Reports ----------
+  void _removeTarget(Report r) {
+    if (r.targetType == 'donor') {
+      for (final d in _data.donors.where((d) => d.name == r.targetName).toList()) {
+        _data.removeDonor(d);
+      }
+    } else {
+      for (final q in _data.requests.where((q) => q.patient == r.targetName).toList()) {
+        _data.removeRequest(q);
+      }
+    }
+    _data.resolveReport(r);
+    _toast('Listing removed');
+  }
+
+  Widget _reportsTab() {
+    final list = _data.reports;
+    if (list.isEmpty) return const EmptyState('No reports. All clear.');
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        for (final r in list)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(r.targetType == 'donor' ? Icons.person : Icons.bloodtype,
+                    color: AppColors.primary, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('${r.targetType}: ${r.targetName}',
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+                Text(r.resolved ? 'Resolved' : 'Open',
+                    style: TextStyle(
+                        color: r.resolved ? AppColors.success : AppColors.warning,
+                        fontWeight: FontWeight.w700)),
+              ]),
+              const SizedBox(height: 6),
+              Text('Reason: ${r.reason}'),
+              Text('${r.at.day}/${r.at.month}/${r.at.year}',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              if (!r.resolved)
+                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                  TextButton(
+                      onPressed: () => _data.resolveReport(r),
+                      child: const Text('Dismiss')),
+                  TextButton(
+                      onPressed: () => _removeTarget(r),
+                      child: const Text('Remove listing')),
+                ]),
+            ]),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _data,
       builder: (context, _) {
-        const titles = ['Dashboard', 'Donors', 'Requests'];
+        const titles = ['Dashboard', 'Donors', 'Requests', 'Reports'];
         return Scaffold(
           appBar: AppBar(
             title: Text(titles[_tab],
@@ -330,8 +405,8 @@ class _AdminScreenState extends State<AdminScreen> {
               ),
             ],
           ),
-          body: [_dashboard(), _donorsTab(), _requestsTab()][_tab],
-          floatingActionButton: _tab == 0
+          body: [_dashboard(), _donorsTab(), _requestsTab(), _reportsTab()][_tab],
+          floatingActionButton: _tab == 0 || _tab == 3
               ? null
               : FloatingActionButton.extended(
                   onPressed: () => _sheet(
@@ -342,13 +417,22 @@ class _AdminScreenState extends State<AdminScreen> {
           bottomNavigationBar: NavigationBar(
             selectedIndex: _tab,
             onDestinationSelected: (i) => setState(() => _tab = i),
-            destinations: const [
+            destinations: [
               NavigationDestination(
                   icon: Icon(Icons.dashboard_outlined), label: 'Dashboard'),
               NavigationDestination(
                   icon: Icon(Icons.groups_outlined), label: 'Donors'),
               NavigationDestination(
                   icon: Icon(Icons.list_alt), label: 'Requests'),
+              NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible:
+                        _data.reports.any((r) => !r.resolved),
+                    label: Text(
+                        '${_data.reports.where((r) => !r.resolved).length}'),
+                    child: const Icon(Icons.flag_outlined),
+                  ),
+                  label: 'Reports'),
             ],
           ),
         );
@@ -392,7 +476,8 @@ class _DonorFormState extends State<_DonorForm> {
     if (!_key.currentState!.validate()) return;
     final n = Donor(_name.text.trim(), _g, _loc.text.trim(),
         _last.text.trim().isEmpty ? 'Never' : _last.text.trim(), _avail,
-        phone: _phone.text.trim());
+        phone: _phone.text.trim(),
+        verified: widget.donor?.verified ?? false);
     final data = AppData.instance;
     widget.donor == null ? data.addDonor(n) : data.updateDonor(widget.donor!, n);
     Navigator.pop(context);

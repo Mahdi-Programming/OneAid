@@ -9,6 +9,7 @@ class AppData extends ChangeNotifier {
 
   final List<Donor> donors = [...mockDonors];
   final List<BloodRequest> requests = [...mockRequests];
+  final List<Report> reports = [];
 
   void addDonor(Donor d) {
     donors.insert(0, d);
@@ -39,6 +40,16 @@ class AppData extends ChangeNotifier {
 
   void removeRequest(BloodRequest r) {
     requests.remove(r);
+    notifyListeners();
+  }
+
+  void addReport(Report r) {
+    reports.insert(0, r);
+    notifyListeners();
+  }
+
+  void resolveReport(Report r) {
+    r.resolved = true;
     notifyListeners();
   }
 }

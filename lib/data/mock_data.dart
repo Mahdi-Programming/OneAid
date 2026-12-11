@@ -2,13 +2,13 @@ import '../models/models.dart';
 
 const mockDonors = [
   Donor('Rahim Uddin', 'O+', 'Dhanmondi, Dhaka', '12 Jun 2026', true,
-      phone: '01711000001'),
+      phone: '01711000001', verified: true),
   Donor('Nusrat Jahan', 'A+', 'Mirpur, Dhaka', '2 Apr 2026', true,
       phone: '01811000002'),
   Donor('Tanvir Hasan', 'B+', 'Uttara, Dhaka', '28 Aug 2026', false,
       phone: '01911000003'),
   Donor('Sadia Islam', 'AB+', 'Gulshan, Dhaka', '15 Mar 2026', true,
-      phone: '01611000004'),
+      phone: '01611000004', verified: true),
   Donor('Imran Khan', 'O-', 'Mohakhali, Dhaka', '1 Feb 2026', true,
       phone: '01511000005'),
   Donor('Farhana Akter', 'A-', 'Banani, Dhaka', '9 Sep 2026', false,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
+import 'report_dialog.dart';
 
 Widget _badge(String group) => Container(
       width: 50,
@@ -57,43 +58,98 @@ Widget _info(IconData icon, String text) => Padding(
       ]),
     );
 
+void _showContact(BuildContext context, Donor d) => showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('contact_t')),
+        content: Text(ctx.tr('contact_d').replaceAll('{n}', d.name)),
+        actions: [
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('ok'))),
+        ],
+      ),
+    );
+
+/// [adminView] shows the full phone number and hides user actions.
 class DonorCard extends StatelessWidget {
   final Donor donor;
-  const DonorCard(this.donor, {super.key});
+  final bool adminView;
+  const DonorCard(this.donor, {super.key, this.adminView = false});
 
   @override
   Widget build(BuildContext context) {
-    return _card(Row(children: [
-      _badge(donor.bloodGroup),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(donor.name,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, fontSize: 15)),
-            _info(Icons.place_outlined, donor.location),
-            if (donor.phone.isNotEmpty)
-              _info(Icons.phone_outlined, donor.phone),
-            _info(
-                Icons.water_drop_outlined,
-                context
-                    .tr('last_donated')
-                    .replaceAll('{d}', donor.lastDonation)),
-          ],
+    final phone = donor.phone.isEmpty
+        ? ''
+        : adminView
+            ? donor.phone
+            : maskPhone(donor.phone);
+    return _card(Column(children: [
+      Row(children: [
+        _badge(donor.bloodGroup),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Flexible(
+                  child: Text(donor.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 15)),
+                ),
+                if (donor.verified)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Tooltip(
+                      message: context.tr('verified'),
+                      child: const Icon(Icons.verified,
+                          size: 17, color: AppColors.success),
+                    ),
+                  ),
+              ]),
+              _info(Icons.place_outlined, donor.location),
+              if (phone.isNotEmpty) _info(Icons.phone_outlined, phone),
+              _info(
+                  Icons.water_drop_outlined,
+                  context
+                      .tr('last_donated')
+                      .replaceAll('{d}', donor.lastDonation)),
+            ],
+          ),
         ),
-      ),
-      const SizedBox(width: 8),
-      _pill(context.tr(donor.available ? 'available' : 'unavailable'),
-          donor.available ? AppColors.success : AppColors.muted),
+        const SizedBox(width: 8),
+        _pill(context.tr(donor.available ? 'available' : 'unavailable'),
+            donor.available ? AppColors.success : AppColors.muted),
+      ]),
+      if (!adminView)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Row(children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed:
+                    donor.available ? () => _showContact(context, donor) : null,
+                icon: const Icon(Icons.call_outlined, size: 18),
+                label: Text(context.tr('contact_btn')),
+              ),
+            ),
+            IconButton(
+              tooltip: context.tr('report'),
+              onPressed: () =>
+                  showReportDialog(context, type: 'donor', name: donor.name),
+              icon: const Icon(Icons.flag_outlined, color: AppColors.muted),
+            ),
+          ]),
+        ),
     ]));
   }
 }
 
 class RequestCard extends StatelessWidget {
   final BloodRequest request;
-  const RequestCard(this.request, {super.key});
+  final bool adminView;
+  const RequestCard(this.request, {super.key, this.adminView = false});
 
   Color get _statusColor {
     switch (request.status) {
@@ -113,36 +169,49 @@ class RequestCard extends StatelessWidget {
     final key = 'st_${request.status.toLowerCase()}';
     final translated = context.tr(key);
     final status = translated == key ? request.status : translated;
-    return _card(Row(children: [
-      _badge(request.bloodGroup),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return _card(Column(children: [
+      Row(children: [
+        _badge(request.bloodGroup),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(request.patient,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 15)),
+              _info(Icons.local_hospital_outlined, request.hospital),
+              _info(Icons.place_outlined, request.location),
+              _info(
+                  Icons.water_drop_outlined,
+                  context
+                      .tr('units_needed')
+                      .replaceAll('{n}', '${request.units}')),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(request.patient,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, fontSize: 15)),
-            _info(Icons.local_hospital_outlined, request.hospital),
-            _info(Icons.place_outlined, request.location),
-            _info(
-                Icons.water_drop_outlined,
-                context
-                    .tr('units_needed')
-                    .replaceAll('{n}', '${request.units}')),
+            _pill(context.tr(urgent ? 'urgent' : 'normal'),
+                urgent ? AppColors.primary : AppColors.muted),
+            const SizedBox(height: 6),
+            _pill(status, _statusColor),
           ],
         ),
-      ),
-      const SizedBox(width: 8),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          _pill(context.tr(urgent ? 'urgent' : 'normal'),
-              urgent ? AppColors.primary : AppColors.muted),
-          const SizedBox(height: 6),
-          _pill(status, _statusColor),
-        ],
-      ),
+      ]),
+      if (!adminView && !request.mine)
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => showReportDialog(context,
+                type: 'request', name: request.patient),
+            icon: const Icon(Icons.flag_outlined, size: 16),
+            label: Text(context.tr('report')),
+            style: TextButton.styleFrom(foregroundColor: AppColors.muted),
+          ),
+        ),
     ]));
   }
 }
