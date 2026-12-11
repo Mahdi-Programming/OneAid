@@ -30,6 +30,13 @@ ThemeData buildTheme() {
   final bengaliFont = GoogleFonts.notoSansBengali().fontFamily;
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: ZoomPageTransitionsBuilder(),
+      TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+      TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+      TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+      TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
+    }),
     fontFamily: latinFont,
     fontFamilyFallback: [if (bengaliFont != null) bengaliFont],
     colorScheme: ColorScheme.fromSeed(

@@ -29,7 +29,7 @@ class OneAidApp extends StatelessWidget {
       title: 'OneAid',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      initialRoute: Routes.landing,
+      initialRoute: Routes.splash,
       routes: Routes.table,
     );
   }

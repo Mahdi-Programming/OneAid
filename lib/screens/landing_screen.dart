@@ -3,6 +3,7 @@ import '../core/routes.dart';
 import '../core/theme.dart';
 import '../l10n/strings.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/illustrations.dart';
 import '../widgets/language_toggle.dart';
 
 class LandingScreen extends StatelessWidget {
@@ -66,16 +67,7 @@ class LandingScreen extends StatelessWidget {
                   const LanguageToggle(),
                 ]),
                 const SizedBox(height: 28),
-                Center(
-                  child: Container(
-                    width: 210,
-                    height: 210,
-                    decoration: const BoxDecoration(
-                        color: AppColors.tint, shape: BoxShape.circle),
-                    child: const Icon(Icons.bloodtype,
-                        size: 104, color: AppColors.primary),
-                  ),
-                ),
+                const Center(child: PulsingDrop(size: 190)),
                 const SizedBox(height: 28),
                 Text.rich(
                   TextSpan(children: [
