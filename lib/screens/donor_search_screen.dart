@@ -12,6 +12,7 @@ class DonorSearchScreen extends StatefulWidget {
 class _DonorSearchScreenState extends State<DonorSearchScreen> {
   String? _group;
   bool _onlyAvailable = false;
+  bool _argsRead = false;
 
   void _refresh() {
     if (mounted) setState(() {});
@@ -21,6 +22,16 @@ class _DonorSearchScreenState extends State<DonorSearchScreen> {
   void initState() {
     super.initState();
     AppData.instance.addListener(_refresh);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_argsRead) {
+      _argsRead = true;
+      final a = ModalRoute.of(context)?.settings.arguments;
+      if (a is String) _group = a; // opened from the home quick search
+    }
   }
 
   @override
